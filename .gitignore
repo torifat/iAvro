@@ -23,3 +23,6 @@ Pods
 
 # Local CLI build output
 /build/
+
+# Claude Code local state
+.claude/

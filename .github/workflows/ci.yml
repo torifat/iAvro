@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [master, apple-silicon-release]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build universal app (ad-hoc signed)
+        run: ./scripts/build.sh
+
+      - name: Verify architectures
+        run: |
+          lipo -archs "build/Avro Keyboard.app/Contents/MacOS/Avro Keyboard" | tee archs.txt
+          grep -q arm64 archs.txt && grep -q x86_64 archs.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Avro-Keyboard-adhoc
+          path: build/Avro Keyboard.app
+
+  # Informational until the test target is confirmed to run headless on CI
+  # (it uses the input-method executable as TEST_HOST). Remove continue-on-error once green.
+  test:
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run unit tests
+        run: |
+          xcodebuild test \
+            -project AvroKeyboard.xcodeproj \
+            -scheme AvroKeyboardTests \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO

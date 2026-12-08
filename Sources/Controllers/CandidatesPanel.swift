@@ -67,7 +67,12 @@ final class CandidatesPanel {
         useCustomPanel ? panel.isVisible : (imkCandidates?.isVisible() ?? false)
     }
 
-    var panelType: Int { UserDefaults.standard.integer(for: .candidatePanelType) }
+    /// The panel type the current `IMKCandidates` instance was created with.
+    ///
+    /// This must NOT read `UserDefaults`: the controller compares it against the
+    /// stored preference to decide when `reallocate()` is needed, and reading the
+    /// preference here would make that comparison always equal.
+    private(set) var panelType: Int
 
     var selectedCandidate: String? {
         guard useCustomPanel else { return nil }
@@ -85,6 +90,7 @@ final class CandidatesPanel {
 
         // Set up IMK backend
         let panelType = UserDefaults.standard.integer(for: .candidatePanelType)
+        self.panelType = panelType
         imkCandidates = IMKCandidates(
             server: server,
             panelType: IMKCandidatePanelType(panelType)
@@ -124,6 +130,8 @@ final class CandidatesPanel {
     func reallocate() {
         guard !useCustomPanel else { return }
         let panelType = UserDefaults.standard.integer(for: .candidatePanelType)
+        imkCandidates?.hide()
+        self.panelType = panelType
         imkCandidates = IMKCandidates(
             server: server,
             panelType: IMKCandidatePanelType(panelType)

@@ -38,6 +38,13 @@
 	<array>
 		<string>Beng</string>
 	</array>
+	<key>TISIconIsTemplate</key>
+	<true/>
+	<key>TISIconLabels</key>
+	<dict>
+		<key>Primary</key>
+		<string>অ</string>
+	</dict>
 	<key>tsInputMethodIconFileKey</key>
 	<string>MenuIconTemplate</string>
 </dict>
