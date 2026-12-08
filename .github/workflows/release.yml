@@ -83,9 +83,8 @@ jobs:
           if [[ "${{ steps.secrets.outputs.signed }}" == "true" ]]; then
             ./scripts/notarize.sh "${DMG}"
           else
-            # Ad-hoc fallback: plain DMG, no Developer ID, no notarization.
-            STAGE="$(mktemp -d)"; cp -R "build/Avro Keyboard.app" "${STAGE}/"
-            hdiutil create -volname "Avro Keyboard" -srcfolder "${STAGE}" -ov -format UDZO "${DMG}"
+            # Ad-hoc fallback: no Developer ID, no notarization.
+            ./scripts/make-dmg.sh "${DMG}" --unsigned
             (cd build && shasum -a 256 "$(basename "${DMG}")" > "$(basename "${DMG}").sha256")
           fi
 
@@ -95,7 +94,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           FLAGS=(--generate-notes)
-          [[ "${{ steps.secrets.outputs.signed }}" == "true" ]] || FLAGS+=(--prerelease)
+          if [[ "${{ steps.secrets.outputs.signed }}" != "true" ]]; then
+            FLAGS+=(--prerelease)
+            cat > notes.md <<EOF
+          **Not notarized.** This build is ad-hoc signed, so macOS blocks it if you download it in a browser.
+          Install from Terminal instead (no browser download, so no block):
+
+          \`\`\`sh
+          curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/scripts/install.sh | VERSION=${{ steps.ver.outputs.version }} REPO=${GITHUB_REPOSITORY} bash
+          \`\`\`
+
+          Or see the instructions file inside the DMG.
+          EOF
+            FLAGS+=(--notes-file notes.md)
+          fi
           gh release create "${GITHUB_REF_NAME}" "${FLAGS[@]}" \
             --title "Avro Keyboard ${{ steps.ver.outputs.version }}" \
             build/Avro-Keyboard-*.dmg build/Avro-Keyboard-*.dmg.sha256

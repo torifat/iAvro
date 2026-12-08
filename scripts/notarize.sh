@@ -52,18 +52,7 @@ if [[ "${SKIP_NOTARIZE:-0}" != "1" ]]; then
   xcrun stapler validate "${APP_BUNDLE}"
 fi
 
-echo "==> Creating ${DMG}"
-STAGE="$(mktemp -d)"
-trap 'rm -rf "${STAGE}"' EXIT
-cp -R "${APP_BUNDLE}" "${STAGE}/"
-cat > "${STAGE}/Install instructions.txt" <<'EOF'
-1. Copy "Avro Keyboard.app" to ~/Library/Input Methods
-   (Finder: Go > Go to Folder... > ~/Library/Input Methods)
-2. Log out and back in.
-3. System Settings > Keyboard > Input Sources > Edit... > + > Bengali > Avro Keyboard
-EOF
-rm -f "${DMG}"
-hdiutil create -volname "${APP_NAME}" -srcfolder "${STAGE}" -ov -format UDZO "${DMG}" >/dev/null
+"${ROOT}/scripts/make-dmg.sh" "${DMG}"
 codesign --force --timestamp --sign "${SIGN_IDENTITY}" "${DMG}"
 
 if [[ "${SKIP_NOTARIZE:-0}" == "1" ]]; then
