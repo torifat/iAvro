@@ -22,7 +22,7 @@ if [[ "${MODE}" == "--unsigned" ]]; then
 This build is not notarized by Apple, so macOS will block it if it was downloaded
 in a browser. Easiest fix: use the installer, which avoids the block entirely:
 
-  curl -fsSL https://raw.githubusercontent.com/s-m-saifullah/iAvro/master/scripts/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/torifat/iAvro/master/scripts/install.sh | bash
 
 Or install by hand:
 

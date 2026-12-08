@@ -7,7 +7,7 @@ Phonetic Bengali input method for macOS. Native on Apple Silicon and Intel (univ
 ### Recommended: one-line installer
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/s-m-saifullah/iAvro/master/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/torifat/iAvro/master/scripts/install.sh | bash
 ```
 
 This downloads the latest release, verifies its SHA256 and installs it to `~/Library/Input Methods`. It works

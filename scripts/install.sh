@@ -7,11 +7,11 @@
 # app installed this way loads normally.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/s-m-saifullah/iAvro/master/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/torifat/iAvro/master/scripts/install.sh | bash
 #   ./scripts/install.sh [--uninstall]
 #
 # Environment (all optional):
-#   REPO         GitHub repo to install from.  Default: s-m-saifullah/iAvro
+#   REPO         GitHub repo to install from.  Default: torifat/iAvro
 #   VERSION      Release to install (e.g. 1.5.0). Default: the newest release, including pre-releases.
 #   INSTALL_DIR  Where to install.             Default: ~/Library/Input Methods
 #
@@ -20,7 +20,7 @@
 
 set -euo pipefail
 
-REPO="${REPO:-s-m-saifullah/iAvro}"
+REPO="${REPO:-torifat/iAvro}"
 VERSION="${VERSION:-}"
 DEFAULT_DIR="${HOME}/Library/Input Methods"
 INSTALL_DIR="${INSTALL_DIR:-${DEFAULT_DIR}}"
