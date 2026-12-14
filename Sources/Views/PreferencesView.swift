@@ -52,7 +52,7 @@ private struct AutoCorrectEntry: Identifiable {
 }
 
 struct AutoCorrectTab: View {
-    @ObservedObject private var model = AutoCorrectSearchModel()
+    @StateObject private var model = AutoCorrectSearchModel()
     private let entries: [AutoCorrectEntry]
 
     init() {
