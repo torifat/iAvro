@@ -261,7 +261,14 @@ enum PatternMatcher {
 
             if !matched {
                 let c = fixedUTF16[cur]
-                output += String(utf16CodeUnits: [c], count: 1)
+                // Copy a surrogate pair (a character above U+FFFF) as one unit,
+                // so it is not split into two invalid halves.
+                if UTF16.isLeadSurrogate(c), cur + 1 < len, UTF16.isTrailSurrogate(fixedUTF16[cur + 1]) {
+                    output += String(utf16CodeUnits: [c, fixedUTF16[cur + 1]], count: 2)
+                    cur += 1
+                } else {
+                    output += String(utf16CodeUnits: [c], count: 1)
+                }
             }
             cur += 1
         }

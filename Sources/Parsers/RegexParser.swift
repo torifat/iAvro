@@ -38,6 +38,11 @@ final class RegexParser: @unchecked Sendable {
     private func clean(_ string: String) -> String {
         var result = String.UnicodeScalarView()
         for scalar in string.unicodeScalars {
+            // Characters outside the BMP (e.g. emoji) have no rules; keep them as-is.
+            guard scalar.value <= 0xFFFF else {
+                result.append(scalar)
+                continue
+            }
             let code = UInt16(scalar.value)
             if !PatternMatcher.inString(caseSensitive, c: code) {
                 result.append(Unicode.Scalar(PatternMatcher.smallCap(code))!)

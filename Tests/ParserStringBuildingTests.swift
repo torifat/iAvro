@@ -51,4 +51,24 @@ final class ParserStringBuildingTests: XCTestCase {
         let result = RegexParser.shared.parse("ami")
         XCTAssertFalse(result.isEmpty)
     }
+
+    // Characters above U+FFFF (emoji) used to trap in UInt16(scalar.value).
+    func testNonBMPCharactersPassThrough() {
+        XCTAssertEqual(AvroParser.shared.fix("A😀"), "a😀")
+        XCTAssertEqual(AvroParser.shared.parse("😀"), "😀")
+        XCTAssertEqual(AvroParser.shared.parse("ami😀tumi"), "আমি😀তুমি")
+
+        let regex = RegexParser.shared.parse("a😀")
+        XCTAssertTrue(regex.contains("😀"))
+        XCTAssertNotNil(try? NSRegularExpression(pattern: "^\(regex)$"))
+    }
+
+    // The weight cache stores only the word between prefix and suffix; the
+    // whole-buffer emoticon candidate has no such word and must be skipped.
+    func testCandidateWordExtraction() {
+        XCTAssertEqual(AvroKeyboardController.word(in: "(আমি)", prefix: "(", suffix: ")"), "আমি")
+        XCTAssertEqual(AvroKeyboardController.word(in: "আমি", prefix: "", suffix: ""), "আমি")
+        XCTAssertNil(AvroKeyboardController.word(in: "👍", prefix: "(", suffix: ")"))
+        XCTAssertNil(AvroKeyboardController.word(in: "()", prefix: "(", suffix: ")"))
+    }
 }

@@ -138,9 +138,10 @@ final class CandidatesPanel {
 
     func updateCandidates(_ candidates: [String]) {
         viewModel.candidates = candidates
-        if viewModel.selectedIndex >= candidates.count {
-            viewModel.selectedIndex = 0
-        }
+        // Each keystroke builds a new list, so the highlight starts at the
+        // first entry; the controller then moves it to the remembered choice
+        // via selectCandidate(at:) if there is one.
+        viewModel.selectedIndex = 0
     }
 
     // MARK: - IMK Backend Methods
